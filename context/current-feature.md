@@ -2,32 +2,15 @@
 
 ## Status
 
-Completed
+Not Started
 
 ## Goals
 
 <!--List the goals as bullets-->
 
-- [x] Replace repeated demo-user lookups with one resolved dashboard user ID.
-- [x] Remove N+1-style behavior from the dashboard database query helpers.
-- [x] Replace repeated seed writes with bulk or transaction-bounded operations.
-- [x] Preserve existing dashboard and seed behavior after the query changes.
-- [x] Run targeted database checks, tests, and the production build after implementation.
-
 ## Notes
 
 <!--Add relevant notes/context-->
-
-### N+1 database query quick win
-
-- Scope is limited to N+1 and repeated-query improvements; no authentication, UI, route, identity, or unrelated code-quality changes are included.
-- `getDashboardCollections()` in `src/lib/db/collections.ts` resolves the demo user separately, and `getDashboardItems()` plus `getDashboardItemTypes()` in `src/lib/db/items.ts` call the shared `getDashboardUserId()` helper. Resolve the demo user once in the dashboard server request and pass the user ID to all relevant helpers where practical.
-- The dashboard collection query fetches complete joined item records to calculate item counts and recent activity. Prefer relation counts, bounded database-side aggregation, or one focused count/activity query instead of loading every collection item.
-- The development seed in `prisma/seed.ts` performs repeated sequential writes for item types, collections, tags, and items. Replace per-record round trips with bulk operations or one transaction-bounded batch while retaining idempotent seed behavior.
-- Verify that the final implementation does not change dashboard totals, pinned/recent item behavior, collection counts, item-type counts, or seed results.
-- Implementation resolves the demo user once in the dashboard page and passes the user ID to collection, item, and item-type queries.
-- The collection query uses `_count` for exact item totals and samples at most 100 joined items for item-type and activity summaries.
-- The seed now uses bulk create operations and a 30-second interactive transaction for idempotent, atomic demo data updates.
 
 ## History
 
@@ -67,3 +50,4 @@ Completed
 - 2026-11-29: Bound collection joined-item loading and used `_count` for exact collection item totals.
 - 2026-11-29: Made the development seed transaction-bounded and added bulk create operations for item types, collections, tags, and junction records.
 - 2026-11-29: Verified with TypeScript, ESLint, a production build, a successful idempotent seed run, and 36 passing database checks; completed the feature.
+- 2026-11-29: Completed the N+1 database query improvements; committed and merged into `master` with lint, type-check, production build, seed, and database checks passing.
