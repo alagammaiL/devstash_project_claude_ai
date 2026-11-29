@@ -2,7 +2,6 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 
-const DEMO_USER_EMAIL = "demo@devstash.io";
 const DEFAULT_COLLECTION_COLOR = "#6b7280";
 
 interface CollectionItemType {
@@ -22,28 +21,25 @@ export interface DashboardCollection {
   itemTypes: CollectionItemType[];
 }
 
-export async function getDashboardCollections(): Promise<
-  DashboardCollection[]
-> {
-  const user = await prisma.user.findUnique({
-    where: { email: DEMO_USER_EMAIL },
-    select: { id: true },
-  });
-
-  if (!user) {
-    throw new Error(
-      `No dashboard user found for ${DEMO_USER_EMAIL}; run the development seed.`,
-    );
-  }
-
+export async function getDashboardCollections(
+  userId: string,
+): Promise<DashboardCollection[]> {
+  const COLLECTION_SAMPLE_LIMIT = 100;
   const collections = await prisma.collection.findMany({
-    where: { userId: user.id },
+    where: { userId },
     select: {
       id: true,
       name: true,
       description: true,
       isFavorite: true,
+      _count: {
+        select: { items: true },
+      },
       items: {
+        take: COLLECTION_SAMPLE_LIMIT,
+        orderBy: {
+          item: { updatedAt: "desc" },
+        },
         select: {
           item: {
             select: {
@@ -92,7 +88,7 @@ export async function getDashboardCollections(): Promise<
       name: collection.name,
       description: collection.description,
       isFavorite: collection.isFavorite,
-      itemCount: collection.items.length,
+      itemCount: collection._count.items,
       color: itemTypes[0]?.color ?? DEFAULT_COLLECTION_COLOR,
       itemTypes,
       latestActivity,

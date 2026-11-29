@@ -372,103 +372,124 @@ async function main() {
 
   try {
     const passwordHash = await bcrypt.hash(DEMO_PASSWORD, PASSWORD_HASH_ROUNDS);
-    const user = await prisma.user.upsert({
-      where: { email: DEMO_EMAIL },
-      update: {
-        name: "Demo User",
-        passwordHash,
-        emailVerified: new Date(),
-        isPro: false,
-      },
-      create: {
-        email: DEMO_EMAIL,
-        name: "Demo User",
-        passwordHash,
-        emailVerified: new Date(),
-        isPro: false,
-      },
-    });
-
-    for (const itemType of systemItemTypes) {
-      await prisma.itemType.upsert({
-        where: { name: itemType.name },
+    await prisma.$transaction(async (tx) => {
+      const seededUser = await tx.user.upsert({
+        where: { email: DEMO_EMAIL },
         update: {
-          icon: itemType.icon,
-          color: itemType.color,
+          name: "Demo User",
+          passwordHash,
+          emailVerified: new Date(),
+          isPro: false,
+        },
+        create: {
+          email: DEMO_EMAIL,
+          name: "Demo User",
+          passwordHash,
+          emailVerified: new Date(),
+          isPro: false,
+        },
+      });
+      await tx.itemType.createMany({
+        data: systemItemTypes.map((itemType) => ({
+          ...itemType,
           isSystem: true,
-        },
-        create: { ...itemType, isSystem: true },
+        })),
+        skipDuplicates: true,
       });
-    }
+      for (const itemType of systemItemTypes) {
+        await tx.itemType.update({
+          where: { name: itemType.name },
+          data: {
+            icon: itemType.icon,
+            color: itemType.color,
+            isSystem: true,
+          },
+        });
+      }
 
-    for (const collection of collections) {
-      await prisma.collection.upsert({
-        where: { id: collection.id },
-        update: {
-          name: collection.name,
-          description: collection.description,
-          isFavorite: collection.isFavorite,
-          userId: user.id,
-        },
-        create: { ...collection, userId: user.id },
+      await tx.collection.createMany({
+        data: collections.map((collection) => ({
+          ...collection,
+          userId: seededUser.id,
+        })),
+        skipDuplicates: true,
       });
-    }
+      for (const collection of collections) {
+        await tx.collection.update({
+          where: { id: collection.id },
+          data: {
+            name: collection.name,
+            description: collection.description,
+            isFavorite: collection.isFavorite,
+            userId: seededUser.id,
+          },
+        });
+      }
 
-    const tagNames = [...new Set(items.flatMap((item) => item.tags))];
-    const tagIds = new Map<string, string>();
-
-    for (const name of tagNames) {
-      const tag = await prisma.tag.upsert({
-        where: { userId_name: { userId: user.id, name } },
-        update: {},
-        create: { name, userId: user.id },
+      const tagNames = [...new Set(items.flatMap((item) => item.tags))];
+      await tx.tag.createMany({
+        data: tagNames.map((name) => ({
+          name,
+          userId: seededUser.id,
+        })),
+        skipDuplicates: true,
       });
-      tagIds.set(name, tag.id);
-    }
-
-    const itemIds = items.map((item) => item.id);
-    await prisma.itemCollection.deleteMany({
-      where: { itemId: { in: itemIds } },
-    });
-    await prisma.itemTag.deleteMany({
-      where: { itemId: { in: itemIds } },
-    });
-
-    for (const item of items) {
-      const itemData = {
-        title: item.title,
-        description: item.description,
-        content: item.content,
-        url: item.url,
-        language: item.language,
-        typeId: item.typeId,
-        isFavorite: item.isFavorite,
-        isPinned: item.isPinned,
-      };
-
-      await prisma.item.upsert({
-        where: { id: item.id },
-        update: { ...itemData, userId: user.id },
-        create: { ...itemData, id: item.id, userId: user.id },
+      const seededTags = await tx.tag.findMany({
+        where: { userId: seededUser.id },
+        select: { id: true, name: true },
       });
-    }
+      const tagIds = new Map(
+        seededTags.map((tag) => [tag.name, tag.id]),
+      );
 
-    await prisma.itemCollection.createMany({
-      data: items.map((item) => ({
-        itemId: item.id,
-        collectionId: item.collectionId,
-      })),
-    });
-    await prisma.itemTag.createMany({
-      data: items.flatMap((item) =>
-        item.tags.map((name) => {
-          const tagId = tagIds.get(name);
-          if (!tagId) {
-            throw new Error(`Missing seeded tag "${name}".`);
-          }
-          return { itemId: item.id, tagId };
-        }),
-      ),
+      const itemIds = items.map((item) => item.id);
+      await tx.itemCollection.deleteMany({
+        where: { itemId: { in: itemIds } },
+      });
+      await tx.itemTag.deleteMany({
+        where: { itemId: { in: itemIds } },
+      });
+
+      for (const item of items) {
+        const itemData = {
+          title: item.title,
+          description: item.description,
+          content: item.content,
+          url: item.url,
+          language: item.language,
+          typeId: item.typeId,
+          isFavorite: item.isFavorite,
+          isPinned: item.isPinned,
+        };
+
+        await tx.item.upsert({
+          where: { id: item.id },
+          update: { ...itemData, userId: seededUser.id },
+          create: { ...itemData, id: item.id, userId: seededUser.id },
+        });
+      }
+
+      await tx.itemCollection.createMany({
+        data: items.map((item) => ({
+          itemId: item.id,
+          collectionId: item.collectionId,
+        })),
+        skipDuplicates: true,
+      });
+      await tx.itemTag.createMany({
+        data: items.flatMap((item) =>
+          item.tags.map((name) => {
+            const tagId = tagIds.get(name);
+            if (!tagId) {
+              throw new Error(`Missing seeded tag "${name}".`);
+            }
+            return { itemId: item.id, tagId };
+          }),
+        ),
+        skipDuplicates: true,
+      });
+    }, {
+      timeout: 30_000,
     });
 
     console.log(

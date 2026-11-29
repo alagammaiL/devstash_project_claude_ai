@@ -62,7 +62,7 @@ export interface DashboardItemType {
   count: number;
 }
 
-async function getDashboardUserId(): Promise<string> {
+export async function getDashboardUserId(): Promise<string> {
   const user = await prisma.user.findUnique({
     where: { email: DEMO_USER_EMAIL },
     select: { id: true },
@@ -77,9 +77,9 @@ async function getDashboardUserId(): Promise<string> {
   return user.id;
 }
 
-export async function getDashboardItems(): Promise<DashboardItems> {
-  const userId = await getDashboardUserId();
-
+export async function getDashboardItems(
+  userId: string,
+): Promise<DashboardItems> {
   const [pinnedItems, recentItems, totalItemCount, favoriteItemCount] =
     await Promise.all([
       prisma.item.findMany({
@@ -117,8 +117,9 @@ export async function getDashboardItems(): Promise<DashboardItems> {
   };
 }
 
-export async function getDashboardItemTypes(): Promise<DashboardItemType[]> {
-  const userId = await getDashboardUserId();
+export async function getDashboardItemTypes(
+  userId: string,
+): Promise<DashboardItemType[]> {
   const [itemTypes, itemCounts] = await Promise.all([
     prisma.itemType.findMany({
       where: { isSystem: true },

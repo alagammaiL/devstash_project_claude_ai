@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 import type { DashboardCollection } from "@/lib/db/collections";
-import { getDashboardItems } from "@/lib/db/items";
+import type { DashboardItems } from "@/lib/db/items";
 
 const COLLECTION_CARD_LIMIT = 6;
 
@@ -70,10 +70,11 @@ function ItemTypeIcon({
 
 export default async function DashboardContent({
   collections,
+  dashboardItems,
 }: {
   collections: DashboardCollection[];
+  dashboardItems: DashboardItems;
 }) {
-  const dashboardItems = await getDashboardItems();
   const { pinnedItems, recentItems, totalItemCount, favoriteItemCount } =
     dashboardItems;
   const favoriteCollections = collections.filter(
