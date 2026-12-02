@@ -1,26 +1,16 @@
-# Current Feature: Auth UI - Sign In, Register & Sign Out
+# Current Feature
 
 ## Status
 
-In Progress
+Not Started
 
 ## Goals
 
-- Create custom `/sign-in` and `/register` pages that match the DevStash design.
-- Add validated email/password sign-in and registration flows with clear error handling.
-- Preserve GitHub sign-in support and successful redirect behavior.
-- Add a reusable avatar component for GitHub images and initials fallbacks.
-- Display the current user's avatar and name in the sidebar bottom area.
-- Add an avatar dropdown with profile navigation and sign-out behavior.
-- Verify registration, sign-in, GitHub OAuth, avatar, dropdown, and sign-out flows.
+<!--List the goals as bullets-->
 
 ## Notes
 
-- Source spec: `context/features/auth-phase-3-spec.md`.
-- Custom sign-in and register pages replace NextAuth default pages.
-- Avatar logic: use the GitHub `image` URL when available; otherwise derive initials from the user name.
-- `/profile` navigation should be linked from the avatar/icon interaction.
-- The register form submits to `/api/auth/register` and redirects to sign-in after success.
+<!--Add relevant notes/context-->
 
 ## History
 
@@ -73,3 +63,4 @@ In Progress
 - 2026-12-02: Started the Auth UI - Sign In, Register & Sign Out feature implementation.
 - 2026-12-02: Implemented custom sign-in and registration pages, GitHub and credentials actions, reusable avatar and user dropdown components, session-based dashboard user data, and `/profile`; lint, TypeScript, production build, route rendering, and dashboard redirect checks passed.
 - 2026-12-02: Added a five-second success toast to `/sign-in` after account registration, asking the user to sign in.
+- 2026-12-02: Completed the Auth UI - Sign In, Register & Sign Out feature and merged it into `master`; custom sign-in/registration, GitHub and credentials support, profile navigation, avatar fallback, sign-out dropdown, registration success toast, lint, type-check, and production build passed.
