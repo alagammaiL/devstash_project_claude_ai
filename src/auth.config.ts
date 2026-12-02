@@ -14,6 +14,9 @@ const authConfig = {
     }),
   ],
   session: { strategy: "jwt" },
+  pages: {
+    signIn: "/sign-in",
+  },
 } satisfies NextAuthConfig;
 
 export default authConfig;
