@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { signOut } from "next-auth/react";
 import {
   ArrowRight,
   Code,
@@ -27,6 +28,13 @@ import type { DashboardItemType } from "@/lib/db/items";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ProBadge } from "@/components/ui/pro-badge";
+import { Avatar } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Sheet,
   SheetContent,
@@ -34,7 +42,12 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { user } from "@/lib/mock-data";
+
+export interface DashboardUser {
+  name: string | null | undefined;
+  email: string | null | undefined;
+  image: string | null | undefined;
+}
 
 const itemTypeIcons: Record<string, LucideIcon> = {
   snippet: Code,
@@ -66,6 +79,7 @@ type SidebarNavigationProps = {
   collapsed: boolean;
   collections: DashboardCollection[];
   itemTypes: DashboardItemType[];
+  user: DashboardUser;
   onNavigate?: () => void;
 };
 
@@ -119,6 +133,7 @@ function SidebarNavigation({
   collapsed,
   collections,
   itemTypes,
+  user,
   onNavigate,
 }: SidebarNavigationProps) {
   const [isFavoritesCollapsed, setIsFavoritesCollapsed] = useState(false);
@@ -247,34 +262,45 @@ function SidebarNavigation({
           collapsed ? "flex justify-center px-2" : ""
         }`}
       >
-        <div
-          className={`flex min-w-0 items-center gap-3 ${
-            collapsed ? "justify-center" : ""
-          }`}
-          title={collapsed ? `${user.name} — ${user.email}` : undefined}
-        >
-          <span
-            aria-hidden="true"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-sm font-medium text-foreground"
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label="Open user menu"
+            className={`flex min-w-0 items-center gap-3 rounded-md text-left outline-none ${
+              collapsed ? "justify-center" : "w-full"
+            }`}
           >
-            {user.name
-              .split(" ")
-              .map((part) => part[0])
-              .join("")
-              .slice(0, 2)
-              .toUpperCase()}
-          </span>
+            <Avatar
+              className="size-9"
+              image={user.image}
+              name={user.name}
+            />
           {!collapsed && (
             <span className="min-w-0">
               <span className="block truncate text-sm font-medium text-foreground">
-                {user.name}
+                {user.name ?? "DevStash User"}
               </span>
               <span className="block truncate text-xs text-muted-foreground">
-                {user.email}
+                {user.email ?? ""}
               </span>
             </span>
           )}
-        </div>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" side="top">
+            <DropdownMenuItem
+              render={<Link href="/profile" />}
+              onClick={onNavigate}
+            >
+              Profile
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                void signOut({ callbackUrl: "/sign-in" });
+              }}
+            >
+              Sign out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );
@@ -284,10 +310,12 @@ export default function DashboardShell({
   children,
   collections,
   itemTypes,
+  user,
 }: {
   children: ReactNode;
   collections: DashboardCollection[];
   itemTypes: DashboardItemType[];
+  user: DashboardUser;
 }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
@@ -317,6 +345,7 @@ export default function DashboardShell({
                 collapsed={false}
                 collections={collections}
                 itemTypes={itemTypes}
+                user={user}
                 onNavigate={() => setIsMobileDrawerOpen(false)}
               />
             </SheetContent>
@@ -387,6 +416,7 @@ export default function DashboardShell({
             collapsed={isCollapsed}
             collections={collections}
             itemTypes={itemTypes}
+            user={user}
           />
         </aside>
 

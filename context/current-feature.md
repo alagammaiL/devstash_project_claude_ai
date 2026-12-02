@@ -1,16 +1,26 @@
-# Current Feature
+# Current Feature: Auth UI - Sign In, Register & Sign Out
 
 ## Status
 
-Not Started
+In Progress
 
 ## Goals
 
-<!--List the goals as bullets-->
+- Create custom `/sign-in` and `/register` pages that match the DevStash design.
+- Add validated email/password sign-in and registration flows with clear error handling.
+- Preserve GitHub sign-in support and successful redirect behavior.
+- Add a reusable avatar component for GitHub images and initials fallbacks.
+- Display the current user's avatar and name in the sidebar bottom area.
+- Add an avatar dropdown with profile navigation and sign-out behavior.
+- Verify registration, sign-in, GitHub OAuth, avatar, dropdown, and sign-out flows.
 
 ## Notes
 
-<!--Add relevant notes/context-->
+- Source spec: `context/features/auth-phase-3-spec.md`.
+- Custom sign-in and register pages replace NextAuth default pages.
+- Avatar logic: use the GitHub `image` URL when available; otherwise derive initials from the user name.
+- `/profile` navigation should be linked from the avatar/icon interaction.
+- The register form submits to `/api/auth/register` and redirects to sign-in after success.
 
 ## History
 
@@ -59,3 +69,7 @@ Not Started
 - 2026-12-02: Started the Auth Credentials - Email/Password Provider feature on branch `feature/auth-credentials-email-password-provider`.
 - 2026-12-02: Implemented the Credentials provider and registration endpoint with bcrypt and Zod validation; build, type-check, lint, provider discovery, input rejection, and dashboard redirect checks passed.
 - 2026-12-02: Completed the Auth Credentials - Email/Password Provider implementation and merged it into `master`; database-backed registration/sign-in and the live GitHub OAuth round-trip still require verification.
+- 2026-12-02: Loaded the Auth UI - Sign In, Register & Sign Out spec from `context/features/auth-phase-3-spec.md`.
+- 2026-12-02: Started the Auth UI - Sign In, Register & Sign Out feature implementation.
+- 2026-12-02: Implemented custom sign-in and registration pages, GitHub and credentials actions, reusable avatar and user dropdown components, session-based dashboard user data, and `/profile`; lint, TypeScript, production build, route rendering, and dashboard redirect checks passed.
+- 2026-12-02: Added a five-second success toast to `/sign-in` after account registration, asking the user to sign in.
