@@ -1,16 +1,22 @@
-# Current Feature
+# Current Feature: Auth Credentials - Email/Password Provider
 
 ## Status
 
-Not Started
+In Progress
 
 ## Goals
 
-<!--List the goals as bullets-->
+- Add an email/password Credentials provider to the Auth.js configuration.
+- Validate credentials against bcrypt-hashed passwords and the persisted user record.
+- Add `POST /api/auth/register` with password confirmation, duplicate-email validation, password hashing, and user creation.
+- Verify registration and email/password sign-in, and ensure GitHub OAuth continues to work.
 
 ## Notes
 
-<!--Add relevant notes/context-->
+- Source spec: `context/features/auth-phase-2-spec.md`.
+- Use `authorize: () => null` as the Credentials provider placeholder in `auth.config.ts`, then override it with bcrypt validation in `auth.ts`.
+- `bcryptjs` is already installed, and `User.passwordHash` already exists in the Prisma schema; no schema migration is expected.
+- Local smoke checks passed for provider discovery, registration validation, and dashboard redirection. Successful database registration/sign-in and the GitHub OAuth round-trip still need verification against the Development environment.
 
 ## History
 
@@ -55,3 +61,6 @@ Not Started
 - 2026-12-02: Started the Auth Setup - NextAuth + GitHub Provider feature on branch `feature/auth-setup-nextauth-github`.
 - 2026-12-02: Implemented the split Auth.js config, GitHub provider, Prisma adapter with JWT sessions, session user ID typing, and dashboard proxy redirect; build, type-check, lint, and the local redirect check passed.
 - 2026-12-02: Completed the Auth Setup - NextAuth + GitHub Provider implementation and merged it into `master`; the live GitHub OAuth callback still requires provider credentials for verification.
+- 2026-12-02: Loaded the Auth Credentials - Email/Password Provider spec from `context/features/auth-phase-2-spec.md`.
+- 2026-12-02: Started the Auth Credentials - Email/Password Provider feature on branch `feature/auth-credentials-email-password-provider`.
+- 2026-12-02: Implemented the Credentials provider and registration endpoint with bcrypt and Zod validation; build, type-check, lint, provider discovery, input rejection, and dashboard redirect checks passed.

@@ -1,0 +1,73 @@
+import bcrypt from "bcryptjs";
+import { Prisma } from "@/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import { registrationSchema } from "@/lib/auth-validation";
+
+const PASSWORD_HASH_ROUNDS = 12;
+
+export async function POST(request: Request) {
+  let body: unknown;
+
+  try {
+    body = await request.json();
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      return Response.json(
+        { success: false, error: "Request body must be valid JSON." },
+        { status: 400 },
+      );
+    }
+
+    throw error;
+  }
+
+  const parsedBody = registrationSchema.safeParse(body);
+  if (!parsedBody.success) {
+    return Response.json(
+      {
+        success: false,
+        error: parsedBody.error.issues.map((issue) => ({
+          field: issue.path.join("."),
+          message: issue.message,
+        })),
+      },
+      { status: 400 },
+    );
+  }
+
+  const { name, email, password } = parsedBody.data;
+  const existingUser = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true },
+  });
+
+  if (existingUser) {
+    return Response.json(
+      { success: false, error: "An account with this email already exists." },
+      { status: 409 },
+    );
+  }
+
+  const passwordHash = await bcrypt.hash(password, PASSWORD_HASH_ROUNDS);
+
+  try {
+    const user = await prisma.user.create({
+      data: { name, email, passwordHash },
+      select: { id: true, name: true, email: true },
+    });
+
+    return Response.json({ success: true, data: user }, { status: 201 });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return Response.json(
+        { success: false, error: "An account with this email already exists." },
+        { status: 409 },
+      );
+    }
+
+    throw error;
+  }
+}
