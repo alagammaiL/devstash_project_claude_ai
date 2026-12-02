@@ -1,16 +1,25 @@
-# Current Feature
+# Current Feature: Auth Setup - NextAuth + GitHub Provider
 
 ## Status
 
-Not Started
+In Progress
 
 ## Goals
 
-<!--List the goals as bullets-->
+- Install NextAuth v5 (`next-auth@beta`) and the Prisma adapter.
+- Configure GitHub OAuth using split edge-compatible and full Auth.js configuration.
+- Add the auth route handler and extend the session type with `user.id`.
+- Protect `/dashboard/*` using the Next.js 16 `src/proxy.ts` convention and redirect unauthenticated users to sign-in.
+- Verify unauthenticated access redirects and GitHub sign-in returns to `/dashboard`.
 
 ## Notes
 
-<!--Add relevant notes/context-->
+- Source spec: `context/features/auth-phase-1-spec.md`.
+- Use `session: { strategy: "jwt" }` with the split config pattern.
+- Keep the default NextAuth sign-in page; do not configure a custom `pages.signIn`.
+- Configure `AUTH_SECRET`, `AUTH_GITHUB_ID`, and `AUTH_GITHUB_SECRET` in the local environment.
+- Verify current Auth.js conventions with Context7 before implementation.
+- Production build, type-check, lint, and local unauthenticated dashboard redirect passed; complete GitHub OAuth sign-in still requires real provider credentials.
 
 ## History
 
@@ -51,3 +60,6 @@ Not Started
 - 2026-11-29: Made the development seed transaction-bounded and added bulk create operations for item types, collections, tags, and junction records.
 - 2026-11-29: Verified with TypeScript, ESLint, a production build, a successful idempotent seed run, and 36 passing database checks; completed the feature.
 - 2026-11-29: Completed the N+1 database query improvements; committed and merged into `master` with lint, type-check, production build, seed, and database checks passing.
+- 2026-12-02: Loaded the Auth Setup - NextAuth + GitHub Provider spec from `context/features/auth-phase-1-spec.md`.
+- 2026-12-02: Started the Auth Setup - NextAuth + GitHub Provider feature on branch `feature/auth-setup-nextauth-github`.
+- 2026-12-02: Implemented the split Auth.js config, GitHub provider, Prisma adapter with JWT sessions, session user ID typing, and dashboard proxy redirect; build, type-check, lint, and the local redirect check passed.
