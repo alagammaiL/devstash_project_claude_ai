@@ -1,22 +1,16 @@
-# Current Feature: Auth Credentials - Email/Password Provider
+# Current Feature
 
 ## Status
 
-In Progress
+Not Started
 
 ## Goals
 
-- Add an email/password Credentials provider to the Auth.js configuration.
-- Validate credentials against bcrypt-hashed passwords and the persisted user record.
-- Add `POST /api/auth/register` with password confirmation, duplicate-email validation, password hashing, and user creation.
-- Verify registration and email/password sign-in, and ensure GitHub OAuth continues to work.
+<!--List the goals as bullets-->
 
 ## Notes
 
-- Source spec: `context/features/auth-phase-2-spec.md`.
-- Use `authorize: () => null` as the Credentials provider placeholder in `auth.config.ts`, then override it with bcrypt validation in `auth.ts`.
-- `bcryptjs` is already installed, and `User.passwordHash` already exists in the Prisma schema; no schema migration is expected.
-- Local smoke checks passed for provider discovery, registration validation, and dashboard redirection. Successful database registration/sign-in and the GitHub OAuth round-trip still need verification against the Development environment.
+<!--Add relevant notes/context-->
 
 ## History
 
@@ -64,3 +58,4 @@ In Progress
 - 2026-12-02: Loaded the Auth Credentials - Email/Password Provider spec from `context/features/auth-phase-2-spec.md`.
 - 2026-12-02: Started the Auth Credentials - Email/Password Provider feature on branch `feature/auth-credentials-email-password-provider`.
 - 2026-12-02: Implemented the Credentials provider and registration endpoint with bcrypt and Zod validation; build, type-check, lint, provider discovery, input rejection, and dashboard redirect checks passed.
+- 2026-12-02: Completed the Auth Credentials - Email/Password Provider implementation and merged it into `master`; database-backed registration/sign-in and the live GitHub OAuth round-trip still require verification.
