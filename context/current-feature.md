@@ -1,20 +1,16 @@
-# Current Feature: Password Reset Link
+# Current Feature
 
 ## Status
 
-Complete
+Not Started
 
 ## Goals
 
-- Add a “Forgot password?” path from sign-in where users can request a password-reset link by email.
-- Send a single-use, expiring reset link through the existing Resend email configuration used for email verification.
-- Let users choose and save a new password after validating the reset token.
-- Avoid revealing whether an email address belongs to an account in reset-request responses.
+<!--List the goals as bullets-->
 
 ## Notes
 
-- Reuse the existing email delivery configuration and hashed token storage where appropriate, without allowing reset tokens to be used as email-verification tokens.
-- Preserve the existing email-send toggle behavior and account verification flow.
+<!--Add relevant notes/context-->
 
 ## History
 
@@ -82,3 +78,4 @@ Complete
 - 2026-12-03: Started implementation of Password Reset Link on branch `feature/password-reset-link`.
 - 2026-12-03: Completed the Password Reset Link implementation with generic reset requests, Resend delivery, hashed single-use one-hour tokens, and a new-password flow. ESLint, TypeScript, production build, and local route smoke tests passed; the live email round-trip was not attempted.
 - 2026-12-03: Fixed the password-reset account-enumeration review finding by scheduling email processing after the generic response; ESLint and production build passed.
+- 2026-12-03: Completed and merged Password Reset Link with Resend-backed email delivery, hashed single-use reset tokens, and new-password flow; lint, TypeScript, production build, and local route smoke checks passed. Live email delivery was not tested.
