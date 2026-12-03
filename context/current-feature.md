@@ -1,19 +1,16 @@
-# Current Feature: Email Verification
+# Current Feature
 
 ## Status
 
-In Progress
+Not Started
 
 ## Goals
 
-- Send account verification emails through Resend after registration.
-- Verify email addresses using secure, expiring verification links.
-- Prevent unverified accounts from signing in with email and password.
+<!--List the goals as bullets-->
 
 ## Notes
 
-- The Resend API key is configured as `RESEND_API_KEY`; never expose its value.
-- Configure `RESEND_FROM_EMAIL` with an address verified by Resend and `AUTH_URL` with the public app URL.
+<!--Add relevant notes/context-->
 
 ## History
 
@@ -70,3 +67,5 @@ In Progress
 - 2026-12-03: Loaded the Email Verification feature; noted the existing Resend API key configuration without recording its value.
 - 2026-12-03: Started implementation of Email Verification on branch `feature/email-verification`.
 - 2026-12-03: Implemented hashed, expiring email-verification tokens, Resend delivery, verification and resend routes/UI, and credential sign-in gating; lint, type-check, production build, and invalid-input HTTP smoke checks passed. Actual email delivery still requires a Resend-verified `RESEND_FROM_EMAIL`.
+- 2026-12-03: Completed Email Verification with Resend delivery, hashed single-use expiring links, manual confirmation, and credentials sign-in gating; lint, type-check, production build, and HTTP smoke checks passed. Configure a Resend-verified `RESEND_FROM_EMAIL` for production.
+- 2026-12-03: Added `scripts/keep-demo-user.ts`, a guarded dry-run-first utility for retaining `demo@devstash.io` and removing other users with their related data.
