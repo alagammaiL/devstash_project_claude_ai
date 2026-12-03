@@ -1,20 +1,16 @@
-# Current Feature: Email Verification Send Toggle
+# Current Feature
 
 ## Status
 
-In Progress
+Not Started
 
 ## Goals
 
-- Add an environment toggle (`IS_EMAIL_SEND`) to enable or disable Resend verification emails.
-- When enabled, preserve the current email verification workflow and require verified credentials accounts.
-- When disabled, skip email delivery and allow newly registered credentials accounts to sign in.
+<!--List the goals as bullets-->
 
 ## Notes
 
-- The Resend test sender only accepts certain recipients until a sending domain is verified, causing 403 responses for other addresses.
-- The disabled mode intentionally bypasses email verification; keep email sending enabled with a verified sender in production.
-- The user requested the toggle as `isEmailSend`; use the project-standard uppercase environment variable name `IS_EMAIL_SEND`.
+<!--Add relevant notes/context-->
 
 ## History
 
@@ -77,3 +73,4 @@ In Progress
 - 2026-12-03: Reloaded the Email Verification Send Toggle feature specification.
 - 2026-12-03: Started the Email Verification Send Toggle feature on branch `feature/email-verification-send-toggle`.
 - 2026-12-03: Updated registration success redirect handling so bypass mode sends users to sign-in with an appropriate success notice.
+- 2026-12-03: Completed and merged the Email Verification Send Toggle feature; `IS_EMAIL_SEND=false` bypasses delivery and verification, redirects newly registered users to sign-in, and displays a success notice. ESLint and production build passed.
