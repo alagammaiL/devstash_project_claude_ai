@@ -11,20 +11,29 @@ import { credentialsSchema } from "@/lib/auth-validation";
 function SignInForm() {
   const searchParams = useSearchParams();
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState(() => {
+    if (searchParams.get("verified") === "1") {
+      return "Your email is verified. You can now sign in.";
+    }
+
+    return searchParams.get("registered") === "1"
+      ? "Account created. Check your email for a verification link before signing in."
+      : "";
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showRegistrationSuccess, setShowRegistrationSuccess] = useState(
-    () => searchParams.get("registered") === "1",
-  );
 
   useEffect(() => {
-    if (searchParams.get("registered") !== "1") {
+    if (
+      searchParams.get("registered") !== "1" &&
+      searchParams.get("verified") !== "1"
+    ) {
       return;
     }
 
     window.history.replaceState({}, "", "/sign-in");
 
     const timeout = window.setTimeout(() => {
-      setShowRegistrationSuccess(false);
+      setNotice("");
     }, 5000);
 
     return () => window.clearTimeout(timeout);
@@ -55,7 +64,7 @@ function SignInForm() {
     setIsSubmitting(false);
 
     if (result?.error) {
-      setError("The email or password is incorrect.");
+      setError("Check your email and password, and verify your email address.");
       return;
     }
 
@@ -64,18 +73,13 @@ function SignInForm() {
 
   return (
     <main className="grid min-h-screen place-items-center px-4">
-      {showRegistrationSuccess && (
+      {notice && (
         <div
           aria-live="polite"
           className="fixed right-4 top-4 z-50 max-w-sm rounded-lg border border-emerald-500/30 bg-card px-4 py-3 text-sm shadow-xl"
           role="status"
         >
-          <p className="font-medium text-foreground">
-            Account created successfully.
-          </p>
-          <p className="mt-1 text-muted-foreground">
-            Please sign in with your email and password.
-          </p>
+          <p className="text-foreground">{notice}</p>
         </div>
       )}
       <section className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-xl">

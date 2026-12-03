@@ -1,16 +1,19 @@
-# Current Feature
+# Current Feature: Email Verification
 
 ## Status
 
-Not Started
+In Progress
 
 ## Goals
 
-<!--List the goals as bullets-->
+- Send account verification emails through Resend after registration.
+- Verify email addresses using secure, expiring verification links.
+- Prevent unverified accounts from signing in with email and password.
 
 ## Notes
 
-<!--Add relevant notes/context-->
+- The Resend API key is configured as `RESEND_API_KEY`; never expose its value.
+- Configure `RESEND_FROM_EMAIL` with an address verified by Resend and `AUTH_URL` with the public app URL.
 
 ## History
 
@@ -64,3 +67,6 @@ Not Started
 - 2026-12-02: Implemented custom sign-in and registration pages, GitHub and credentials actions, reusable avatar and user dropdown components, session-based dashboard user data, and `/profile`; lint, TypeScript, production build, route rendering, and dashboard redirect checks passed.
 - 2026-12-02: Added a five-second success toast to `/sign-in` after account registration, asking the user to sign in.
 - 2026-12-02: Completed the Auth UI - Sign In, Register & Sign Out feature and merged it into `master`; custom sign-in/registration, GitHub and credentials support, profile navigation, avatar fallback, sign-out dropdown, registration success toast, lint, type-check, and production build passed.
+- 2026-12-03: Loaded the Email Verification feature; noted the existing Resend API key configuration without recording its value.
+- 2026-12-03: Started implementation of Email Verification on branch `feature/email-verification`.
+- 2026-12-03: Implemented hashed, expiring email-verification tokens, Resend delivery, verification and resend routes/UI, and credential sign-in gating; lint, type-check, production build, and invalid-input HTTP smoke checks passed. Actual email delivery still requires a Resend-verified `RESEND_FROM_EMAIL`.

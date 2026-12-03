@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { Prisma } from "@/generated/prisma/client";
+import { sendVerificationEmail } from "@/lib/email-verification";
 import { prisma } from "@/lib/prisma";
 import { registrationSchema } from "@/lib/auth-validation";
 
@@ -56,7 +57,27 @@ export async function POST(request: Request) {
       select: { id: true, name: true, email: true },
     });
 
-    return Response.json({ success: true, data: user }, { status: 201 });
+    try {
+      await sendVerificationEmail(user.email, user.name);
+    } catch (error) {
+      console.error(
+        "Failed to send account verification email:",
+        error instanceof Error ? error.message : "Unknown error",
+      );
+      return Response.json(
+        {
+          success: false,
+          error:
+            "Your account was created, but the verification email could not be sent. Please try again later.",
+        },
+        { status: 503 },
+      );
+    }
+
+    return Response.json(
+      { success: true, message: "Check your email to verify your account." },
+      { status: 201 },
+    );
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&

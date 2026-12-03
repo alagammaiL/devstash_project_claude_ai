@@ -1,11 +1,19 @@
 import { z } from "zod";
 
-const emailSchema = z
+export const emailSchema = z
   .string()
   .trim()
   .email("Enter a valid email address.")
   .max(254, "Email address is too long.")
   .transform((email) => email.toLowerCase());
+
+export const resendVerificationEmailSchema = z.object({
+  email: emailSchema,
+});
+
+export const verificationTokenSchema = z.object({
+  token: z.string().length(43).regex(/^[A-Za-z0-9_-]+$/),
+});
 
 const passwordSchema = z
   .string()
