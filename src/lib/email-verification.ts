@@ -6,6 +6,16 @@ import { prisma } from "@/lib/prisma";
 const VERIFICATION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 const RESEND_EMAILS_URL = "https://api.resend.com/emails";
 
+export function isEmailSendEnabled() {
+  const value = process.env.IS_EMAIL_SEND?.trim().toLowerCase();
+
+  if (!value) {
+    return true;
+  }
+
+  return ["true", "1", "yes", "on"].includes(value);
+}
+
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }

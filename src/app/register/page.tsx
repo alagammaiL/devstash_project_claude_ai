@@ -42,7 +42,7 @@ export default function RegisterPage() {
         body: JSON.stringify(parsed.data),
       });
       const result = (await response.json()) as
-        | { success: true }
+        | { success: true; emailVerificationRequired: boolean }
         | RegistrationError;
 
       if (!result.success) {
@@ -56,7 +56,10 @@ export default function RegisterPage() {
         return;
       }
 
-      router.push("/sign-in?registered=1");
+      const redirectUrl = result.emailVerificationRequired
+        ? "/sign-in?registered=1"
+        : "/sign-in?registered=1&bypassed=1";
+      router.push(redirectUrl);
     } catch {
       setError("Unable to reach the server. Try again.");
     } finally {

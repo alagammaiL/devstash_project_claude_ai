@@ -1,6 +1,9 @@
 import bcrypt from "bcryptjs";
 import { Prisma } from "@/generated/prisma/client";
-import { sendVerificationEmail } from "@/lib/email-verification";
+import {
+  isEmailSendEnabled,
+  sendVerificationEmail,
+} from "@/lib/email-verification";
 import { prisma } from "@/lib/prisma";
 import { registrationSchema } from "@/lib/auth-validation";
 
@@ -50,32 +53,53 @@ export async function POST(request: Request) {
   }
 
   const passwordHash = await bcrypt.hash(password, PASSWORD_HASH_ROUNDS);
+  const emailSendEnabled = isEmailSendEnabled();
 
   try {
     const user = await prisma.user.create({
-      data: { name, email, passwordHash },
+      data: {
+        name,
+        email,
+        passwordHash,
+        emailVerified: emailSendEnabled ? null : new Date(),
+      },
       select: { id: true, name: true, email: true },
     });
 
-    try {
-      await sendVerificationEmail(user.email, user.name);
-    } catch (error) {
-      console.error(
-        "Failed to send account verification email:",
-        error instanceof Error ? error.message : "Unknown error",
-      );
+    if (emailSendEnabled) {
+      try {
+        await sendVerificationEmail(user.email, user.name);
+      } catch (error) {
+        console.error(
+          "Failed to send account verification email:",
+          error instanceof Error ? error.message : "Unknown error",
+        );
+        return Response.json(
+          {
+            success: false,
+            error:
+              "Your account was created, but the verification email could not be sent. Please try again later.",
+          },
+          { status: 503 },
+        );
+      }
+
       return Response.json(
         {
-          success: false,
-          error:
-            "Your account was created, but the verification email could not be sent. Please try again later.",
+          success: true,
+          message: "Check your email to verify your account.",
+          emailVerificationRequired: true,
         },
-        { status: 503 },
+        { status: 201 },
       );
     }
 
     return Response.json(
-      { success: true, message: "Check your email to verify your account." },
+      {
+        success: true,
+        message: "Account created. You can sign in now.",
+        emailVerificationRequired: false,
+      },
       { status: 201 },
     );
   } catch (error) {

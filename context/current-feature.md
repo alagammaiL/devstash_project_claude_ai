@@ -1,16 +1,20 @@
-# Current Feature
+# Current Feature: Email Verification Send Toggle
 
 ## Status
 
-Not Started
+In Progress
 
 ## Goals
 
-<!--List the goals as bullets-->
+- Add an environment toggle (`IS_EMAIL_SEND`) to enable or disable Resend verification emails.
+- When enabled, preserve the current email verification workflow and require verified credentials accounts.
+- When disabled, skip email delivery and allow newly registered credentials accounts to sign in.
 
 ## Notes
 
-<!--Add relevant notes/context-->
+- The Resend test sender only accepts certain recipients until a sending domain is verified, causing 403 responses for other addresses.
+- The disabled mode intentionally bypasses email verification; keep email sending enabled with a verified sender in production.
+- The user requested the toggle as `isEmailSend`; use the project-standard uppercase environment variable name `IS_EMAIL_SEND`.
 
 ## History
 
@@ -69,3 +73,7 @@ Not Started
 - 2026-12-03: Implemented hashed, expiring email-verification tokens, Resend delivery, verification and resend routes/UI, and credential sign-in gating; lint, type-check, production build, and invalid-input HTTP smoke checks passed. Actual email delivery still requires a Resend-verified `RESEND_FROM_EMAIL`.
 - 2026-12-03: Completed Email Verification with Resend delivery, hashed single-use expiring links, manual confirmation, and credentials sign-in gating; lint, type-check, production build, and HTTP smoke checks passed. Configure a Resend-verified `RESEND_FROM_EMAIL` for production.
 - 2026-12-03: Added `scripts/keep-demo-user.ts`, a guarded dry-run-first utility for retaining `demo@devstash.io` and removing other users with their related data.
+- 2026-12-03: Loaded the Email Verification Send Toggle feature; documented the Resend test-sender restriction and the development bypass behavior.
+- 2026-12-03: Reloaded the Email Verification Send Toggle feature specification.
+- 2026-12-03: Started the Email Verification Send Toggle feature on branch `feature/email-verification-send-toggle`.
+- 2026-12-03: Updated registration success redirect handling so bypass mode sends users to sign-in with an appropriate success notice.

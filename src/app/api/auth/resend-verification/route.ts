@@ -1,4 +1,7 @@
-import { sendVerificationEmail } from "@/lib/email-verification";
+import {
+  isEmailSendEnabled,
+  sendVerificationEmail,
+} from "@/lib/email-verification";
 import { prisma } from "@/lib/prisma";
 import { resendVerificationEmailSchema } from "@/lib/auth-validation";
 
@@ -28,6 +31,13 @@ export async function POST(request: Request) {
       },
       { status: 400 },
     );
+  }
+
+  if (!isEmailSendEnabled()) {
+    return Response.json({
+      success: true,
+      message: "Email verification is disabled.",
+    });
   }
 
   const user = await prisma.user.findUnique({

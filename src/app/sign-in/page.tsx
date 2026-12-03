@@ -16,6 +16,10 @@ function SignInForm() {
       return "Your email is verified. You can now sign in.";
     }
 
+    if (searchParams.get("bypassed") === "1") {
+      return "Account created. You can sign in now.";
+    }
+
     return searchParams.get("registered") === "1"
       ? "Account created. Check your email for a verification link before signing in."
       : "";
@@ -25,7 +29,8 @@ function SignInForm() {
   useEffect(() => {
     if (
       searchParams.get("registered") !== "1" &&
-      searchParams.get("verified") !== "1"
+      searchParams.get("verified") !== "1" &&
+      searchParams.get("bypassed") !== "1"
     ) {
       return;
     }
@@ -64,7 +69,7 @@ function SignInForm() {
     setIsSubmitting(false);
 
     if (result?.error) {
-      setError("Check your email and password, and verify your email address.");
+      setError("Check your email and password.");
       return;
     }
 

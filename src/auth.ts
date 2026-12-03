@@ -6,6 +6,7 @@ import GitHub from "next-auth/providers/github";
 import authConfig from "@/auth.config";
 import { prisma } from "@/lib/prisma";
 import { credentialsSchema } from "@/lib/auth-validation";
+import { isEmailSendEnabled } from "@/lib/email-verification";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -39,7 +40,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        if (!user.emailVerified) {
+        if (isEmailSendEnabled() && !user.emailVerified) {
           return null;
         }
 
