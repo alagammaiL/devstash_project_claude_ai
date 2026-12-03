@@ -1,16 +1,20 @@
-# Current Feature
+# Current Feature: Password Reset Link
 
 ## Status
 
-Not Started
+Complete
 
 ## Goals
 
-<!--List the goals as bullets-->
+- Add a “Forgot password?” path from sign-in where users can request a password-reset link by email.
+- Send a single-use, expiring reset link through the existing Resend email configuration used for email verification.
+- Let users choose and save a new password after validating the reset token.
+- Avoid revealing whether an email address belongs to an account in reset-request responses.
 
 ## Notes
 
-<!--Add relevant notes/context-->
+- Reuse the existing email delivery configuration and hashed token storage where appropriate, without allowing reset tokens to be used as email-verification tokens.
+- Preserve the existing email-send toggle behavior and account verification flow.
 
 ## History
 
@@ -74,3 +78,7 @@ Not Started
 - 2026-12-03: Started the Email Verification Send Toggle feature on branch `feature/email-verification-send-toggle`.
 - 2026-12-03: Updated registration success redirect handling so bypass mode sends users to sign-in with an appropriate success notice.
 - 2026-12-03: Completed and merged the Email Verification Send Toggle feature; `IS_EMAIL_SEND=false` bypasses delivery and verification, redirects newly registered users to sign-in, and displays a success notice. ESLint and production build passed.
+- 2026-12-03: Loaded the Password Reset Link feature from the inline request; reuse the existing Resend mail configuration and verification-token storage where safe.
+- 2026-12-03: Started implementation of Password Reset Link on branch `feature/password-reset-link`.
+- 2026-12-03: Completed the Password Reset Link implementation with generic reset requests, Resend delivery, hashed single-use one-hour tokens, and a new-password flow. ESLint, TypeScript, production build, and local route smoke tests passed; the live email round-trip was not attempted.
+- 2026-12-03: Fixed the password-reset account-enumeration review finding by scheduling email processing after the generic response; ESLint and production build passed.

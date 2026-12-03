@@ -11,8 +11,10 @@ export const resendVerificationEmailSchema = z.object({
   email: emailSchema,
 });
 
+const tokenSchema = z.string().length(43).regex(/^[A-Za-z0-9_-]+$/);
+
 export const verificationTokenSchema = z.object({
-  token: z.string().length(43).regex(/^[A-Za-z0-9_-]+$/),
+  token: tokenSchema,
 });
 
 const passwordSchema = z
@@ -22,6 +24,21 @@ const passwordSchema = z
     (password) => new TextEncoder().encode(password).length <= 72,
     "Password must not exceed 72 bytes.",
   );
+
+export const passwordResetRequestSchema = z.object({
+  email: emailSchema,
+});
+
+export const passwordResetSchema = z
+  .object({
+    token: tokenSchema,
+    password: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match.",
+  });
 
 export const credentialsSchema = z.object({
   email: emailSchema,
