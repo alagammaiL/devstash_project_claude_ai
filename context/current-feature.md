@@ -1,16 +1,25 @@
-# Current Feature
+# Current Feature: Profile Page
 
 ## Status
 
-Not Started
+In Progress
 
 ## Goals
 
-<!--List the goals as bullets-->
+- Create the protected `/profile` route with user information.
+- Display the user's avatar, email, name, and account creation date.
+- Show usage statistics for total items, collections, and item-type breakdown.
+- Show the change-password action only for email/password users.
+- Support account deletion with a confirmation dialog.
+- Follow existing server-component, database, validation, and UI patterns.
 
 ## Notes
 
-<!--Add relevant notes/context-->
+- Source spec: `context/features/profile-spec.md`.
+- Avatar: use the GitHub avatar when available; otherwise derive initials from name/email.
+- Account actions: change password applies only to credential users, while delete account requires confirmation.
+- Item-type breakdown must include snippet, prompt, note, command, link, file, and image counts.
+- Route must require authentication and scope all database reads/actions to the current user.
 
 ## History
 
@@ -79,3 +88,7 @@ Not Started
 - 2026-12-03: Completed the Password Reset Link implementation with generic reset requests, Resend delivery, hashed single-use one-hour tokens, and a new-password flow. ESLint, TypeScript, production build, and local route smoke tests passed; the live email round-trip was not attempted.
 - 2026-12-03: Fixed the password-reset account-enumeration review finding by scheduling email processing after the generic response; ESLint and production build passed.
 - 2026-12-03: Completed and merged Password Reset Link with Resend-backed email delivery, hashed single-use reset tokens, and new-password flow; lint, TypeScript, production build, and local route smoke checks passed. Live email delivery was not tested.
+- 2026-12-04: Loaded the Profile Page specification for review and implementation planning.
+- 2026-12-04: Started the Profile Page feature implementation on a dedicated feature branch.
+- 2026-12-04: Implemented the protected profile page with database-backed user data and usage statistics, credential-only password changes, and confirmed account deletion.
+- 2026-12-04: Fixed profile and password account resolution by using the authenticated email as a fallback for stale or mismatched session IDs.

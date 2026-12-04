@@ -1,8 +1,10 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { Avatar } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import DashboardShell from "@/components/layout/DashboardShell";
+import ProfileContent from "@/components/profile/ProfileContent";
+import { getDashboardCollections } from "@/lib/db/collections";
+import { getDashboardItemTypes } from "@/lib/db/items";
+import { getProfileData } from "@/lib/db/profile";
 
 export default async function ProfilePage() {
   const session = await auth();
@@ -10,26 +12,24 @@ export default async function ProfilePage() {
     redirect("/sign-in");
   }
 
+  const userId = session.user.id;
+  const [profile, collections, itemTypes] = await Promise.all([
+    getProfileData(userId, session.user.email),
+    getDashboardCollections(userId),
+    getDashboardItemTypes(userId),
+  ]);
+
   return (
-    <main className="mx-auto w-full max-w-xl px-6 py-12">
-      <section className="rounded-xl border border-border bg-card p-6">
-        <div className="flex items-center gap-4">
-          <Avatar
-            className="size-16"
-            image={session.user.image}
-            name={session.user.name}
-          />
-          <div>
-            <h1 className="text-2xl font-semibold">
-              {session.user.name ?? "DevStash User"}
-            </h1>
-            <p className="text-sm text-muted-foreground">{session.user.email}</p>
-          </div>
-        </div>
-        <Button className="mt-6" render={<Link href="/dashboard" />}>
-          Back to dashboard
-        </Button>
-      </section>
-    </main>
+    <DashboardShell
+      collections={collections}
+      itemTypes={itemTypes}
+      user={{
+        name: session.user.name,
+        email: session.user.email,
+        image: session.user.image,
+      }}
+    >
+      <ProfileContent profile={profile} />
+    </DashboardShell>
   );
 }

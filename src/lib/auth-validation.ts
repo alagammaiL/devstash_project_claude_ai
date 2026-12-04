@@ -54,3 +54,18 @@ export const registrationSchema = credentialsSchema
     path: ["confirmPassword"],
     message: "Passwords do not match.",
   });
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: passwordSchema,
+    password: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match.",
+  })
+  .refine((data) => data.currentPassword !== data.password, {
+    path: ["password"],
+    message: "New password must be different from your current password.",
+  });
