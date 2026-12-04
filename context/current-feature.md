@@ -1,25 +1,16 @@
-# Current Feature: Profile Page
+# Current Feature
 
 ## Status
 
-In Progress
+Not Started
 
 ## Goals
 
-- Create the protected `/profile` route with user information.
-- Display the user's avatar, email, name, and account creation date.
-- Show usage statistics for total items, collections, and item-type breakdown.
-- Show the change-password action only for email/password users.
-- Support account deletion with a confirmation dialog.
-- Follow existing server-component, database, validation, and UI patterns.
+<!--List the goals as bullets-->
 
 ## Notes
 
-- Source spec: `context/features/profile-spec.md`.
-- Avatar: use the GitHub avatar when available; otherwise derive initials from name/email.
-- Account actions: change password applies only to credential users, while delete account requires confirmation.
-- Item-type breakdown must include snippet, prompt, note, command, link, file, and image counts.
-- Route must require authentication and scope all database reads/actions to the current user.
+<!--Add relevant notes/context-->
 
 ## History
 
@@ -92,3 +83,4 @@ In Progress
 - 2026-12-04: Started the Profile Page feature implementation on a dedicated feature branch.
 - 2026-12-04: Implemented the protected profile page with database-backed user data and usage statistics, credential-only password changes, and confirmed account deletion.
 - 2026-12-04: Fixed profile and password account resolution by using the authenticated email as a fallback for stale or mismatched session IDs.
+- 2026-12-04: Completed and merged the Profile Page with user details, usage statistics, account deletion, and password-change actions; fixed account resolution and success feedback. Browser rendering, ESLint, TypeScript, and production build passed.
