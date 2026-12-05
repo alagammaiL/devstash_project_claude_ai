@@ -4,13 +4,27 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent, Suspense } from "react";
 import { signIn } from "next-auth/react";
+import { signInWithGitHub } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { credentialsSchema } from "@/lib/auth-validation";
 
 function SignInForm() {
   const searchParams = useSearchParams();
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => {
+    const authError = searchParams.get("error");
+    if (!authError) {
+      return "";
+    }
+
+    if (authError === "RateLimitExceeded") {
+      return "Too many sign-in attempts. Please try again later.";
+    }
+
+    return authError === "OAuthAccountNotLinked"
+      ? "This GitHub account could not be connected. Try signing in with your email and password, or use another GitHub account."
+      : "Unable to sign in with GitHub. Please try again.";
+  });
   const [notice, setNotice] = useState(() => {
     if (searchParams.get("verified") === "1") {
       return "Your email is verified. You can now sign in.";
@@ -27,6 +41,12 @@ function SignInForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    const authError = searchParams.get("error");
+    if (authError) {
+      window.history.replaceState({}, "", "/sign-in");
+      return;
+    }
+
     if (
       searchParams.get("registered") !== "1" &&
       searchParams.get("verified") !== "1" &&
@@ -60,20 +80,31 @@ function SignInForm() {
     }
 
     setIsSubmitting(true);
-    const result = await signIn("credentials", {
-      email: parsed.data.email,
-      password: parsed.data.password,
-      redirect: false,
-      callbackUrl: "/dashboard",
-    });
-    setIsSubmitting(false);
+    try {
+      const result = await signIn("credentials", {
+        email: parsed.data.email,
+        password: parsed.data.password,
+        redirect: false,
+        callbackUrl: "/dashboard",
+      });
 
-    if (result?.error) {
-      setError("Check your email and password.");
-      return;
+      if (result?.status === 429) {
+        setError("Too many sign-in attempts. Please try again later.");
+        return;
+      }
+
+      if (result?.error) {
+        setError("Check your email and password.");
+        return;
+      }
+
+      window.location.assign(result?.url ?? "/dashboard");
+    } catch (error) {
+      console.error("Sign-in request failed:", error);
+      setError("Unable to sign in right now. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    window.location.assign(result?.url ?? "/dashboard");
   }
 
   return (
@@ -146,14 +177,11 @@ function SignInForm() {
           <span className="h-px flex-1 bg-border" />
         </div>
 
-        <Button
-          className="h-10 w-full"
-          onClick={() => signIn("github", { callbackUrl: "/dashboard" })}
-          type="button"
-          variant="outline"
-        >
-          Sign in with GitHub
-        </Button>
+        <form action={signInWithGitHub}>
+          <Button className="h-10 w-full" type="submit" variant="outline">
+            Sign in with GitHub
+          </Button>
+        </form>
 
         <p className="mt-5 text-center text-sm text-muted-foreground">
           Need an account?{" "}

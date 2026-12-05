@@ -1,10 +1,10 @@
 import type { NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import GitHub from "next-auth/providers/github";
+import { createGitHubProvider } from "@/lib/github-provider";
 
 const authConfig = {
   providers: [
-    GitHub,
+    createGitHubProvider(),
     Credentials({
       credentials: {
         email: { label: "Email", type: "email" },

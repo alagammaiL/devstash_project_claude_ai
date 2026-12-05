@@ -6,10 +6,22 @@ import {
 } from "@/lib/email-verification";
 import { prisma } from "@/lib/prisma";
 import { registrationSchema } from "@/lib/auth-validation";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 
 const PASSWORD_HASH_ROUNDS = 12;
 
 export async function POST(request: Request) {
+  const parsedIpRateLimit = await checkRateLimit(
+    request,
+    "register",
+    "",
+    3,
+    "1 h",
+  );
+  if (!parsedIpRateLimit.success) {
+    return rateLimitResponse(parsedIpRateLimit);
+  }
+
   let body: unknown;
 
   try {

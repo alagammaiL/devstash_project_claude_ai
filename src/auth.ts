@@ -2,8 +2,8 @@ import bcrypt from "bcryptjs";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import GitHub from "next-auth/providers/github";
 import authConfig from "@/auth.config";
+import { createGitHubProvider } from "@/lib/github-provider";
 import { prisma } from "@/lib/prisma";
 import { credentialsSchema } from "@/lib/auth-validation";
 import { isEmailSendEnabled } from "@/lib/email-verification";
@@ -11,7 +11,7 @@ import { isEmailSendEnabled } from "@/lib/email-verification";
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers: [
-    GitHub,
+    createGitHubProvider(),
     Credentials({
       credentials: {
         email: { label: "Email", type: "email" },

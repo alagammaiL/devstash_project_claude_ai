@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { signOut } from "next-auth/react";
-import { CalendarDays, Folder, KeyRound, Trash2 } from "lucide-react";
+import { signIn, signOut } from "next-auth/react";
+import { CalendarDays, Folder, KeyRound, Link, Trash2 } from "lucide-react";
 import type { ProfileData } from "@/lib/db/profile";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,19 @@ export default function ProfileContent({ profile }: ProfileContentProps) {
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [isLinkingGitHub, setIsLinkingGitHub] = useState(false);
+  const [githubLinkError, setGitHubLinkError] = useState("");
+
+  async function handleGitHubLink() {
+    setIsLinkingGitHub(true);
+    setGitHubLinkError("");
+    try {
+      await signIn("github", { callbackUrl: "/profile" });
+    } catch {
+      setIsLinkingGitHub(false);
+      setGitHubLinkError("Unable to start GitHub sign-in. Please try again.");
+    }
+  }
 
   async function handlePasswordChange(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -173,6 +186,34 @@ export default function ProfileContent({ profile }: ProfileContentProps) {
 
       <section className="rounded-xl border border-border bg-card p-6">
         <h2 className="text-lg font-semibold">Account actions</h2>
+        <div className="mt-4 border-b border-border pb-6">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="font-medium">GitHub account</p>
+              <p className="text-sm text-muted-foreground">
+                {profile.hasGitHubAccount
+                  ? "GitHub is connected to your account."
+                  : "Connect GitHub to sign in with it next time."}
+              </p>
+            </div>
+            {!profile.hasGitHubAccount && (
+              <Button
+                disabled={isLinkingGitHub}
+                onClick={handleGitHubLink}
+                type="button"
+                variant="outline"
+              >
+                <Link aria-hidden="true" />
+                {isLinkingGitHub ? "Connecting..." : "Connect"}
+              </Button>
+            )}
+          </div>
+          {githubLinkError && (
+            <p className="mt-3 text-sm text-destructive" role="alert">
+              {githubLinkError}
+            </p>
+          )}
+        </div>
         {profile.hasPassword && (
           <div className="mt-4 border-b border-border pb-6">
             <div className="flex items-center justify-between gap-4">

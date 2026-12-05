@@ -4,6 +4,7 @@ import {
 } from "@/lib/email-verification";
 import { prisma } from "@/lib/prisma";
 import { resendVerificationEmailSchema } from "@/lib/auth-validation";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -31,6 +32,17 @@ export async function POST(request: Request) {
       },
       { status: 400 },
     );
+  }
+
+  const resendRateLimit = await checkRateLimit(
+    request,
+    "resend-verification",
+    parsedBody.data.email,
+    3,
+    "15 m",
+  );
+  if (!resendRateLimit.success) {
+    return rateLimitResponse(resendRateLimit);
   }
 
   if (!isEmailSendEnabled()) {

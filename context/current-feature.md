@@ -1,21 +1,35 @@
-# Current Feature
+# Current Feature: Rate Limiting for Auth
 
 ## Status
 
-Not Started
+In Progress
 
 ## Goals
 
-<!--List the goals as bullets-->
+- Add reusable Upstash-based sliding-window rate limiting for authentication API routes.
+- Protect login, registration, forgot-password, reset-password, and resend-verification endpoints with the specified limits.
+- Return 429 responses with retry information and user-friendly frontend error messages.
+- Fail open when Upstash Redis is unavailable.
+- Preserve existing authentication behavior outside the configured rate limits.
 
 ## Notes
 
-<!--Add relevant notes/context-->
+- Spec: `context/features/rate-limiting-spec.md`.
+- Environment variables: `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
+- Limits: login 5 per 15 minutes by IP + email; register and forgot-password 3 per hour by IP; reset-password 5 per 15 minutes by IP; resend-verification 3 per 15 minutes by IP + email.
+- Use `x-forwarded-for` or the request IP for keying.
+- API 429 responses should include JSON error text and `Retry-After`.
+- Frontend interactions should display the server error as a toast notification.
 
 ## History
 
 <!--Keep this updated earliest to latest-->
 
+- 2026-12-04: Started the Rate Limiting for Auth feature on branch `feature/rate-limiting-auth`.
+- 2026-12-04: Implemented the Upstash Redis sliding-window utility with IP-based and IP-plus-email keys, fail-open behavior, 429 JSON responses, and `Retry-After` headers.
+- 2026-12-04: Applied limits to credentials login, registration, forgot-password, reset-password, and resend-verification routes; added sign-in handling for 429 attempts.
+- 2026-12-04: Verified ESLint, TypeScript, and the production build; local auth route smoke checks passed for validation and credentials callback behavior.
+- 2026-12-04: Loaded the Rate Limiting for Auth specification from `context/features/rate-limiting-spec.md`; documented Upstash sliding-window limits, protected auth endpoints, fail-open behavior, and 429 frontend handling as goals.
 - 2026-11-18: Initialized the Next.js project with the App Router, TypeScript, Tailwind CSS, and npm. Set up the initial `devstash` app.
 - 2026-11-18: Started Dashboard UI Phase 1 according to `context/features/dashboard-phase-1-spec.md`.
 - 2026-11-18: Completed Dashboard UI Phase 1 with shadcn/ui setup, the `/dashboard` route, dark styling, and display-only top bar and placeholders.

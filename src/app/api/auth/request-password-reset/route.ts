@@ -2,8 +2,20 @@ import { after } from "next/server";
 import { isEmailSendEnabled } from "@/lib/email-verification";
 import { passwordResetRequestSchema } from "@/lib/auth-validation";
 import { sendPasswordResetEmail } from "@/lib/password-reset";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  const ipRateLimit = await checkRateLimit(
+    request,
+    "forgot-password",
+    "",
+    3,
+    "1 h",
+  );
+  if (!ipRateLimit.success) {
+    return rateLimitResponse(ipRateLimit);
+  }
+
   let body: unknown;
 
   try {

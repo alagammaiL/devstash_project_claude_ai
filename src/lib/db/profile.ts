@@ -16,6 +16,7 @@ export interface ProfileData {
   image: string | null;
   createdAt: Date;
   hasPassword: boolean;
+  hasGitHubAccount: boolean;
   totalItems: number;
   totalCollections: number;
   itemTypes: ProfileItemTypeCount[];
@@ -45,31 +46,41 @@ export async function getProfileData(
     throw new Error("Authenticated user was not found.");
   }
 
-  const [user, totalItems, totalCollections, itemTypes, itemCounts] =
-    await Promise.all([
-      prisma.user.findUnique({
-        where: { id: resolvedUserId },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          image: true,
-          createdAt: true,
-          passwordHash: true,
-        },
-      }),
-      prisma.item.count({ where: { userId: resolvedUserId } }),
-      prisma.collection.count({ where: { userId: resolvedUserId } }),
-      prisma.itemType.findMany({
-        where: { isSystem: true },
-        select: { id: true, name: true, color: true },
-      }),
-      prisma.item.groupBy({
-        by: ["typeId"],
-        where: { userId: resolvedUserId },
-        _count: { _all: true },
-      }),
-    ]);
+  const [
+    user,
+    totalItems,
+    totalCollections,
+    itemTypes,
+    itemCounts,
+    githubAccount,
+  ] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: resolvedUserId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        image: true,
+        createdAt: true,
+        passwordHash: true,
+      },
+    }),
+    prisma.item.count({ where: { userId: resolvedUserId } }),
+    prisma.collection.count({ where: { userId: resolvedUserId } }),
+    prisma.itemType.findMany({
+      where: { isSystem: true },
+      select: { id: true, name: true, color: true },
+    }),
+    prisma.item.groupBy({
+      by: ["typeId"],
+      where: { userId: resolvedUserId },
+      _count: { _all: true },
+    }),
+    prisma.account.findFirst({
+      where: { userId: resolvedUserId, provider: "github" },
+      select: { id: true },
+    }),
+  ]);
 
   if (!user) {
     throw new Error("Authenticated user was not found.");
@@ -86,6 +97,7 @@ export async function getProfileData(
     image: user.image,
     createdAt: user.createdAt,
     hasPassword: Boolean(user.passwordHash),
+    hasGitHubAccount: Boolean(githubAccount),
     totalItems,
     totalCollections,
     itemTypes: itemTypes

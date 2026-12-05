@@ -1,7 +1,19 @@
 import { passwordResetSchema } from "@/lib/auth-validation";
 import { resetPassword } from "@/lib/password-reset";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  const ipRateLimit = await checkRateLimit(
+    request,
+    "reset-password",
+    "",
+    5,
+    "15 m",
+  );
+  if (!ipRateLimit.success) {
+    return rateLimitResponse(ipRateLimit);
+  }
+
   let body: unknown;
 
   try {
