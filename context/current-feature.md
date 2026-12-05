@@ -1,25 +1,16 @@
-# Current Feature: Rate Limiting for Auth
+# Current Feature
 
 ## Status
 
-In Progress
+Not Started
 
 ## Goals
 
-- Add reusable Upstash-based sliding-window rate limiting for authentication API routes.
-- Protect login, registration, forgot-password, reset-password, and resend-verification endpoints with the specified limits.
-- Return 429 responses with retry information and user-friendly frontend error messages.
-- Fail open when Upstash Redis is unavailable.
-- Preserve existing authentication behavior outside the configured rate limits.
+<!--List the goals as bullets-->
 
 ## Notes
 
-- Spec: `context/features/rate-limiting-spec.md`.
-- Environment variables: `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
-- Limits: login 5 per 15 minutes by IP + email; register and forgot-password 3 per hour by IP; reset-password 5 per 15 minutes by IP; resend-verification 3 per 15 minutes by IP + email.
-- Use `x-forwarded-for` or the request IP for keying.
-- API 429 responses should include JSON error text and `Retry-After`.
-- Frontend interactions should display the server error as a toast notification.
+<!--Add relevant notes/context-->
 
 ## History
 
@@ -98,3 +89,4 @@ In Progress
 - 2026-12-04: Implemented the protected profile page with database-backed user data and usage statistics, credential-only password changes, and confirmed account deletion.
 - 2026-12-04: Fixed profile and password account resolution by using the authenticated email as a fallback for stale or mismatched session IDs.
 - 2026-12-04: Completed and merged the Profile Page with user details, usage statistics, account deletion, and password-change actions; fixed account resolution and success feedback. Browser rendering, ESLint, TypeScript, and production build passed.
+- 2026-12-05: Completed Rate Limiting for Auth with Upstash-backed limits and user-facing 429 handling; added verified-email GitHub account linking and Server Action redirects. ESLint, TypeScript, and production build passed; live Upstash and GitHub OAuth round-trips were not tested.
